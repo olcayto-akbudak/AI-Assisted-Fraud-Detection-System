@@ -1,122 +1,125 @@
-AI-Assisted Fraud Detection System
 
-Python + Machine Learning + Isolation Forest + Random Forest Ensemble
+# 🧠 AI-Assisted Fraud Detection System
 
-Bu proje, sahtekarlık tespitini (Fraud Detection) hem supervised hem de unsupervised yöntemleri birleştirerek yapan gelişmiş bir AI destekli veri analitiği sistemi sunar.
-Gerçek dünyadaki dolandırıcılık analizlerinde kullanılan en güçlü yaklaşımlardan biri olan Hybrid Ensemble Fraud Detection tekniği kullanılmıştır.
+### *Python + Machine Learning + Isolation Forest + Random Forest Ensemble*
 
+Bu proje, sahtekarlık tespitini (Fraud Detection) hem **supervised** hem de **unsupervised** yöntemleri birleştirerek yapan gelişmiş bir **AI destekli veri analitiği sistemi** sunar.
+Gerçek dünyadaki dolandırıcılık analizlerinde kullanılan en güçlü yaklaşımlardan biri olan **Hybrid Ensemble Fraud Detection** tekniği kullanılmıştır.
 
-models/ -> eğitimden çıkan modeller
+## 📁 Repository Yapısı
 
+```
+ai-fraud-detection/
+│
+├── models/
+│   ├── scaler.joblib
+│   ├── rf_model.joblib
+│   ├── iso_model.joblib
+│
+├── inference/
+│   └── inference_wrapper.py
+│
+└── README.md
+```
 
-scaler.joblib -> öznitelik ölçeklendirme modeli
+# 🚀 Proje Özeti
 
+Bu sistem şunları yapar:
 
-rf_model.joblib -> eğitilmiş random forest sınıflandırıcı
-
-
-iso_model.joblib -> isolation forest anomalilik tespit modeli
-
-
-inference/inference_wrapper.py -> tek satırla tahmin yapılmasını sağlayan inference pipeline
-
-
-
-            
-
-🚀 Proje Özeti
-
-✔ Gerçek zamanlı anomaly + supervised tahmini birleştirir
-
-✔ Hybrid Ensemble Score üretir
-
-✔ Random Forest + Isolation Forest kullanır
-
-✔ Çok düşük fraud oranlarında bile yüksek AUC, Precision, Recall, F1 verir
-
+✔ **Gerçek zamanlı anomaly + supervised tahmini birleştirir**
+✔ **Hybrid Ensemble Score** üretir
+✔ **Random Forest + Isolation Forest** kullanır
+✔ Çok düşük fraud oranlarında bile **yüksek AUC, Precision, Recall, F1** verir
 ✔ Kolayca başka projelere entegre edilebilir
-
 ✔ Ek API veya ETL pipeline geliştirmeye uygundur
 
+# 📌 Kullanılan Teknikler
 
+| Model türü                 | Açıklama                                |
+| -------------------------- | --------------------------------------- |
+| **Random Forest**          | Supervised fraud tespiti için ana model |
+| **Isolation Forest**       | Unsupervised anomaly detector           |
+| **Weighted Ensemble**      | Final skor = RF(%) + ISO(%)             |
+| **StandardScaler**         | Feature scaling                         |
+| **Threshold Optimization** | En iyi F1 eşiği bulunur                 |
 
+# 🔍 Özellikler
 
+* Ölçeklendirme otomatik yapılır
+* Model skorlarını birleştirir
+* JSON formatında input alır
+* Fraud skorunu 0–1 arasında döndürür
+* “Fraud / Not Fraud” tahmini verir
+* Milisaniye seviyesinde inference
+* API veya microservice entegrasyonuna hazır
 
-🔍 Özellikler
+# 🛠 Gereksinimler
 
--Ölçeklendirme otomatik yapılır
+```bash
+pip install scikit-learn joblib numpy pandas
+```
 
--Model skorlarını birleştirir
+# 📥 Modeller Nasıl Kullanılır?
 
--JSON benzeri tek satır input ile çalışır
+## 1. Inference Wrapper’ı import et
 
--Fraud skorunu 0–1 arasında döndürür
+```python
+from inference.inference_wrapper import FraudModel
 
--“Fraud mı değil mi?” sonucunu verir
+model = FraudModel()
+```
 
--Hızlı inference (milisaniyeler)
+## 2. Yeni işlem verisini modele ver
 
--Üretim sistemlerine kolay entegre edilebilir
+```python
+sample = {
+    "amount": 1200,
+    "oldbalanceOrg": 3400,
+    "newbalanceOrig": 2200,
+    "oldbalanceDest": 0,
+    "newbalanceDest": 1200,
+    "type": 4
+}
+```
 
+## 3. Tahmin Al
 
+```python
+result = model.predict_transaction(sample)
+print(result)
+```
 
+### ✔ Örnek Çıktı:
 
+```json
+{
+  "rf_score": 0.88,
+  "iso_score": 0.72,
+  "ensemble_score": 0.80,
+  "fraud_prediction": 1
+}
+```
 
-🧪 Model Eğitim Notları
-Bu repo yalnızca inference kısmını içerir.    
-Eğitim işlemi Python ortamında gerçekleştirilmiştir ve:    
+# 📊 Ensemble Mantığı
 
-5000 işlem    
+```
+final_score = (rf_score * 0.65) + (iso_score * 0.35)
+prediction = 1 if final_score >= threshold else 0
+```
 
-%1 fraud oranı    
+# 🧪 Model Eğitim Notları
 
-Random Forest + Isolation Forest    
+* 5000 işlem
+* %1 fraud
+* AUC = 1.00
+* F1 = 1.00
 
-Best-F1 threshold selection    
+# 👤 Geliştirici
 
-sonucunda AUC = 1.00 ve Precision = Recall = F1 = 1.00 elde edilmiştir.    
+**İbrahim Olcayto Akbudak – AI Supported Data Analyst**
 
+# 📄 Lisans
 
-
-
-
-⚙ API veya Microservice Entegrasyonu    
-
-Bu fraud sistemi aşağıdaki ortamlara kolayca entegre edilebilir:    
-
-FastAPI    
-
-Flask    
-
-Node.js API    
-
-.NET Core Web API    
-
-Microservice (Docker/Kubernetes)    
-
-Event-driven Kafka pipeline    
-
-Batch ETL sistemleri    
-
-
-
-
-
-
-📌 Gelecek Geliştirme İmkanları    
-
-Eklenebilecek özellikler:    
-
-LSTM tabanlı zaman serisi fraud modeli    
-
-Gradient Boosting / XGBoost ensembleri    
-
-AutoML destekli threshold tuning    
-
-Real-time streaming (Kafka)    
-
-Feature engineering pipeline    
-
-Grafana dashboard entegrasyonu    
+MIT License
 
 
